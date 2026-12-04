@@ -128,6 +128,14 @@ body.view-stats .stats-card{display:block}
   .stats-card{display:block;max-width:none;height:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
   body.view-stats .timer-card{display:flex}
   #statsBtn{display:none}
+  /* 창 가장자리까지 채우지 않는다: 내용은 창 폭의 3/4 정도, 둘레에 배경 하늘이 넉넉히 보이게 */
+  .app{justify-content:center;padding:calc(var(--sat) + clamp(14px,4.5vh,56px)) clamp(24px,8vw,180px) calc(var(--sab) + clamp(14px,4.5vh,56px))}
+  .top,.today{max-width:min(1000px,76vw)}
+  .layout{max-width:min(1000px,76vw);grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:20px;max-height:840px}
+  .app .ring-wrap{--ring:max(176px,min(300px,calc(100vh - 404px - 9vh)));--ring:max(176px,min(300px,calc(100dvh - 404px - 9vh)))}
+}
+@media (min-width:940px) and (max-width:1199px){ /* 좁은 창: 타이머 칸이 너무 좁아지지 않게 여백을 덜 */
+  .top,.today,.layout{max-width:calc(100vw - 112px)}
 }
 .stats-card::-webkit-scrollbar{width:8px}
 .stats-card::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px}
