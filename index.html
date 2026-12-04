@@ -491,6 +491,69 @@ button,.chip,.ctrl{touch-action:manipulation}
 .steprow{display:flex;align-items:center;justify-content:center;gap:10px}
 .steprow .stepper{margin:2px 0}
 
+/* ---------- 오늘 할 일 (TODAY'S PLAN) ---------- */
+.plan .ph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px}
+.plan .ph-d{font-size:15.5px;font-weight:780;color:var(--text-strong);letter-spacing:-.01em;line-height:1.3}
+.plan .ph-n{font-size:12px;color:var(--muted);font-weight:650;margin-top:2px;line-height:1.4}
+.plan .ph-n .nt{display:block;font-weight:550;color:var(--faint);font-size:11.5px;margin-top:1px}
+.ph-ring{position:relative;width:50px;height:50px;flex:none}
+.ph-ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ph-ring .tr{fill:none;stroke:var(--track);stroke-width:4.5}
+.ph-ring .pg{fill:none;stroke:url(#todoGrad);stroke-width:4.5;stroke-linecap:round;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1)}
+.ph-ring .lb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--text-strong);letter-spacing:-.02em}
+.ph-ring .lb small{font-size:10.5px;font-weight:700;color:var(--muted);margin-left:1px}
+.plan.all .ph-ring .lb{color:var(--lav7)}
+:root[data-mode="dark"] .plan.all .ph-ring .lb{color:var(--lav3)}
+.todo{display:flex;flex-direction:column;gap:6px}
+.td{position:relative;display:grid;grid-template-columns:22px 22px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px 10px 11px;border-radius:15px;background:var(--card-2);border:1px solid var(--line);transition:background .2s,border-color .2s,transform .12s,opacity .2s}
+.td:hover{background:var(--chip-hover);border-color:var(--line-2)}
+.td:active{transform:scale(.985)}
+.td .cb{width:21px;height:21px;border-radius:7px;border:1.8px solid var(--line-2);display:grid;place-items:center;background:var(--chip);transition:background .2s,border-color .2s,box-shadow .2s}
+.td:hover .cb{border-color:var(--sky4)}
+.td .cb svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.td.on .cb{background:linear-gradient(135deg,var(--sky4),var(--lav5));border-color:transparent;box-shadow:0 4px 12px -4px rgba(112,72,232,.6)}
+.td.on .cb svg{stroke-dashoffset:0}
+.td.bump .cb{animation:cbPop .45s cubic-bezier(.3,1.6,.5,1)}
+.td.bump .cb svg{animation:cbDraw .32s .06s ease-out both}
+.td.bump{animation:tdGlow .9s ease-out}
+@keyframes cbPop{0%{transform:scale(.55)}55%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes cbDraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes tdGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--lav4) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.td .ic{font-size:16px;line-height:1;text-align:center;transition:opacity .2s}
+.td .tt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.td .t1{font-size:13.5px;font-weight:720;color:var(--text);display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35}
+.td .t2{font-size:11.5px;color:var(--muted);font-weight:550;line-height:1.4}
+.td .tm{font-style:normal;font-size:10.5px;font-weight:800;color:var(--hl-fg);background:var(--hl-bg);border:1px solid var(--hl-line);padding:0 6px;border-radius:7px;line-height:17px}
+.td .core{font-style:normal;font-size:10px;font-weight:800;color:var(--pill-fg);background:var(--pill-bg);padding:1px 7px;border-radius:999px;letter-spacing:.02em;line-height:15px}
+.td .qty{font-size:12.5px;font-weight:800;color:var(--hl-fg);background:var(--hl-bg);border:1px solid var(--hl-line);padding:3px 10px;border-radius:999px;white-space:nowrap;transition:all .2s}
+.td.on{background:transparent;border-color:color-mix(in srgb,var(--line) 60%,transparent)}
+.td.on .t1{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,var(--muted) 75%,transparent)}
+.td.on .t2,.td.on .ic{opacity:.45}
+.td.on .core,.td.on .tm{opacity:.6}
+.td.on .qty{color:var(--muted);background:transparent;border-color:var(--line)}
+.plan-msg{margin-top:12px;text-align:center;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.55}
+.plan-msg b{color:var(--text-strong);font-weight:780}
+.plan.all .plan-msg{color:var(--text-strong)}
+.plan.all .todo{opacity:.92}
+.sparkp{position:fixed;z-index:65;pointer-events:none;font-size:12px;line-height:1;color:var(--lav5);text-shadow:0 0 8px color-mix(in srgb,var(--lav4) 70%,transparent);transform:translate(-50%,-50%);animation:sparkOut .75s cubic-bezier(.2,.8,.3,1) forwards}
+.sparkp.b{color:var(--sky5)}
+@keyframes sparkOut{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(90deg);opacity:0}}
+.todo-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:750;color:var(--text-strong);padding:3px 9px 3px 7px;border-radius:999px;background:var(--chip);border:1px solid var(--line);white-space:nowrap;transition:all .25s}
+.todo-chip:hover{background:var(--chip-hover);border-color:var(--line-2)}
+.todo-chip svg{width:13px;height:13px;color:var(--lav5)}
+.todo-chip.all{color:#fff;background:linear-gradient(135deg,var(--sky5),var(--lav5));border-color:transparent;box-shadow:0 6px 14px -8px rgba(112,72,232,.7)}
+.todo-chip.all svg{color:#fff}
+.plan.flash{animation:planFlash 1.2s ease-out}
+@keyframes planFlash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--lav4) 50%,transparent);border-radius:18px}100%{box-shadow:0 0 0 16px transparent;border-radius:18px}}
+.heat .c.td{position:relative}
+.heat .c.td::after{content:"";position:absolute;inset:0;margin:auto;width:36%;height:36%;border-radius:50%;background:var(--lav7)}
+:root[data-mode="dark"] .heat .c.td::after{background:#fff;box-shadow:0 0 4px rgba(255,255,255,.8)}
+:root[data-mode="dark"] .heat .c.td.l5::after{background:var(--lav7);box-shadow:none}
+.heat-legend{flex-wrap:wrap;row-gap:6px}
+.heat-legend .tdl{display:inline-flex;align-items:center;gap:4px}
+.heat-legend .tdl i{width:7px;height:7px;border-radius:50%;background:var(--lav7)}
+:root[data-mode="dark"] .heat-legend .tdl i{background:#fff}
+
 </style>
 </head>
 <body data-phase="idle">
@@ -515,6 +578,7 @@ button,.chip,.ctrl{touch-action:manipulation}
     <div class="bar" id="todayBar"><i></i></div>
     <span class="pct num" id="todayPct">0%</span>
     <span class="stars" title="오늘 모은 별"><svg viewBox="0 0 24 24"><use href="#spark"/></svg><span id="todayStars" class="num">0</span></span>
+    <button class="todo-chip" id="todoChip" title="오늘 할 일" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="m8 12.3 2.8 2.8L16.5 9"/></svg><span id="todoChipTx" class="num">0/0</span></button>
   </div>
 
   <main class="layout">
@@ -578,6 +642,7 @@ button,.chip,.ctrl{touch-action:manipulation}
   <defs>
     <linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3275"/><stop offset=".55" stop-color="#161c4d"/><stop offset="1" stop-color="#0b0f2e"/></linearGradient>
     <linearGradient id="lgRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5d8ff"/><stop offset="1" stop-color="#d0bfff"/></linearGradient>
+    <linearGradient id="todoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#74c0fc"/><stop offset="1" stop-color="#9775fa"/></linearGradient>
     <symbol id="logo" viewBox="0 0 256 256">
       <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#lgBg)"/>
       <circle cx="128" cy="128" r="74" fill="none" stroke="#a5d8ff" stroke-opacity=".2" stroke-width="16"/>
@@ -644,6 +709,7 @@ const DEFAULTS = {
   theme: 'dark', motion: true, keepAwake: true, su: 0,
   custom: { focus: 2400, brk: 300 },
   subjects: DEFAULT_SUBJECTS, lastPreset: '30',
+  planOn: null, planTick: true,   // 오늘 할 일: null = 자동 (plan.json 주인의 GitHub 계정으로 동기화된 기기에서만 보임)
 };
 const BREAK_TIPS = [
   '물 한 잔 마시기 💧', '20-20-20 · 먼 곳을 20초 바라보기 👀', '어깨 돌리고 목 스트레칭 🙆',
@@ -662,7 +728,7 @@ function loadSettings() {
   return s;
 }
 let settings = loadSettings();
-const LOCAL_KEYS = ['notify', 'notifySticky', 'motion', 'vol', 'theme', 'lastPreset', 'keepAwake', 'su'];
+const LOCAL_KEYS = ['notify', 'notifySticky', 'motion', 'vol', 'theme', 'lastPreset', 'keepAwake', 'su', 'planTick'];
 function sharedSettings() { const o = {}; for (const k of Object.keys(settings)) if (!LOCAL_KEYS.includes(k)) o[k] = settings[k]; return o; }
 let lastShared = JSON.stringify(sharedSettings());
 const saveSettings = () => {
@@ -678,6 +744,13 @@ let tomb = LS.get('deleted', {}); if (!tomb || typeof tomb !== 'object') tomb = 
 const saveSessions = () => { LS.set('sessions', sessions); LS.set('deleted', tomb); invalidate(); if (!applyingRemote) scheduleSync(); };
 function forget(recs) { const t = Date.now(); for (const r of recs) if (r) tomb[r.id] = t; }
 function revive(recs) { const t = Date.now(); for (const r of recs) if (r) { delete tomb[r.id]; r.u = t; } }
+
+// 오늘 할 일: 계획(plan.json)과 날짜별 체크 상태 { 'YYYY-MM-DD': { itemId: { c: 0|1, u: ms } } }
+let plan = LS.get('plan.cache', null);
+if (!plan || plan.app !== 'orbit-plan' || !Array.isArray(plan.phases)) plan = null;
+let todo = LS.get('todo', {});
+if (!todo || typeof todo !== 'object' || Array.isArray(todo)) todo = {};
+const saveTodo = () => { LS.set('todo', todo); if (!applyingRemote) scheduleSync(); };
 
 const DEFAULT_STATE = {
   phase: 'idle', preset: settings.lastPreset || '30', focusSec: 1800, breakSec: 180, isLong: false,
@@ -834,7 +907,17 @@ const Sound = (() => {
     let t = c.currentTime + 0.06;
     for (let r = 0; r < reps; r++) t = once(sound, kind, t) + 0.8;
   }
-  return { ensure, play, get ok() { return !!ctx && ctx.state === 'running'; }, setVol(v) { if (master) master.gain.value = v; } };
+  // 할 일 체크 소리: 체크할수록 한 음씩 올라가고, 다 끝내면 화음
+  const STEP = [1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32, 2637.02];
+  function blip(i, fin) {
+    if (settings.sound === 'none' || settings.planTick === false) return;
+    const c = ensure(); if (!c) return;
+    master.gain.setValueAtTime(settings.vol, c.currentTime);
+    const t = c.currentTime + 0.03;
+    if (fin) { [1046.5, 1318.51, 1567.98, 2093].forEach((f, j) => strike(f, t + j * 0.085, 1.8, 0.14, P.glass)); return; }
+    strike(STEP[clamp(i, 0, STEP.length - 1)], t, 1.1, 0.13, P.glass);
+  }
+  return { ensure, play, blip, get ok() { return !!ctx && ctx.state === 'running'; }, setVol(v) { if (master) master.gain.value = v; } };
 })();
 
 /* ---------- notifications ---------- */
@@ -1126,8 +1209,8 @@ function tick() {
   if (t - lastMinuteCheck > 30000) {
     lastMinuteCheck = t;
     const dk = todayKey();
-    if (dk !== lastDay) { lastDay = dk; invalidate(); Sky.refresh(); renderAll(); }
-    renderDday(); scheduleStats();
+    if (dk !== lastDay) { lastDay = dk; invalidate(); Sky.refresh(); renderAll(); Plan.load(true); }
+    renderDday(); scheduleStats(); Plan.load();
   }
 }
 try {
@@ -1467,6 +1550,146 @@ function celebrate(rec) {
    ========================================================== */
 let statsTimer = 0, statsRange = LS.get('ui.range', 'week'), logOpen = false;
 function scheduleStats() { clearTimeout(statsTimer); statsTimer = setTimeout(renderStats, 60); }
+
+/* ---------- 오늘 할 일 (plan.json 체크리스트) ---------- */
+const PLAN_URL = 'plan.json';
+const syncLogin = () => { try { return String(syncCfg.login || '').toLowerCase(); } catch (e) { return ''; } };
+function planWanted() { // plan.json을 받아 올지
+  if (settings.planOn === false) return false;
+  return settings.planOn === true || !!syncLogin();
+}
+function planEnabled() { // 체크리스트를 보여 줄지
+  if (!plan || settings.planOn === false) return false;
+  if (settings.planOn === true) return true;
+  return !!plan.owner && syncLogin() === String(plan.owner).toLowerCase();
+}
+function planFor(k) {
+  if (!plan) return null;
+  const day = plan.days && plan.days[k];
+  const ph = (plan.phases || []).find(p => p && p.from <= k && k <= p.to);
+  if (!day && !ph) return null;
+  const src = day && day.items ? day : ph || {};
+  const items = (Array.isArray(src.items) ? src.items : []).filter(it => it && it.id && it.t);
+  return { k, name: (day && day.name) || (ph && ph.name) || '', note: (day && day.note) || (ph && ph.note) || '', items };
+}
+const isDone = (k, id) => !!(todo[k] && todo[k][id] && todo[k][id].c);
+function pruneTodo() { const cut = addDays(todayKey(), -150); for (const k of Object.keys(todo)) if (k < cut) delete todo[k]; }
+function setDone(k, id, c) { (todo[k] || (todo[k] = {}))[id] = { c: c ? 1 : 0, u: Date.now() }; pruneTodo(); saveTodo(); }
+function planCount(k, p = planFor(k)) {
+  if (!p || !p.items.length) return null;
+  const core = p.items.filter(it => it.core);
+  const done = p.items.filter(it => isDone(k, it.id)).length;
+  return { done, total: p.items.length, core: core.length, coreDone: core.filter(it => isDone(k, it.id)).length };
+}
+function dayDone(k) { const c = planCount(k); return !!c && c.done === c.total; }
+function todoStreak() {
+  let k = todayKey(), n = 0;
+  if (!dayDone(k)) k = addDays(k, -1);
+  while (n < 400 && dayDone(k)) { n++; k = addDays(k, -1); }
+  return n;
+}
+const pickBy = (k, arr) => { let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) | 0; return arr[Math.abs(h) % arr.length]; };
+function planMsg(k, c) {
+  const left = c.total - c.done;
+  if (!left) { const s = todoStreak(); return `🎉 <b>오늘 할 일 완주!</b> ${s > 1 ? `· 완주 <b>${s}일</b> 연속 🔥` : '· 오늘도 해냈어요'}`; }
+  if (c.core && c.coreDone === c.core) return `✓ <b>최저선 지켰어요</b> · 남은 ${left}개는 보너스 ✦`;
+  if (left === 1) return `마지막 하나! <b>체크 한 번</b>이면 완주예요 🔥`;
+  if (c.core && c.done) return `최저선까지 <b>${c.core - c.coreDone}개</b> · 좋은 흐름이에요`;
+  if (!c.done) return pickBy(k, ['첫 체크가 제일 어려워요 · <b>가장 쉬운 것 하나</b>부터 ✦', '오늘도 하나씩 체크해 볼까요? ✦', '작게 시작해도 충분해요 · <b>하나만</b> 먼저 ✦']);
+  return c.done * 2 >= c.total ? `<b>반 넘었어요!</b> ${left}개 남았어요 ✦` : `<b>${left}개</b> 남았어요 · 하나씩 쌓이고 있어요`;
+}
+let planPrevPct = null;
+function planHTML() {
+  if (!planEnabled()) return '';
+  const k = todayKey(), p = planFor(k);
+  if (!p || !p.items.length) return '';
+  const c = planCount(k, p), pct = Math.round(c.done / c.total * 100);
+  const from = planPrevPct == null ? pct : planPrevPct;
+  const d = keyToDate(k), wd = '일월화수목금토'[d.getDay()];
+  const unit = plan.unit || '문';
+  const row = it => {
+    const on = isDone(k, it.id);
+    const qty = it.n != null && it.n !== '' ? `${esc(it.n)}${esc(it.u || unit)}` : '';
+    return `<button class="td${on ? ' on' : ''}" data-td="${esc(it.id)}" role="checkbox" aria-checked="${on}">
+      <span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.3 4.3L19 7"/></svg></span>
+      <span class="ic" aria-hidden="true">${esc(it.icon || '•')}</span>
+      <span class="tt"><span class="t1">${it.time ? `<em class="tm num">${esc(it.time)}</em>` : ''}<span>${esc(it.t)}</span>${it.core ? '<em class="core">최저선</em>' : ''}</span>${it.d ? `<span class="t2">${esc(it.d)}</span>` : ''}</span>
+      ${qty ? `<span class="qty num">${qty}</span>` : '<span></span>'}
+    </button>`;
+  };
+  return `<div class="block plan${c.done === c.total ? ' all' : ''}" id="planBlock">
+    <span class="sec">오늘 할 일<span class="en">TODAY'S PLAN</span></span>
+    <div class="ph"><div class="ph-l"><div class="ph-d">${d.getMonth() + 1}월 ${d.getDate()}일 ${wd}요일</div>${p.name || p.note ? `<div class="ph-n">${esc(p.name)}${p.note ? `<span class="nt">${esc(p.note)}</span>` : ''}</div>` : ''}</div>
+      <div class="ph-ring" title="${c.done}/${c.total} 완료"><svg viewBox="0 0 44 44"><circle class="tr" cx="22" cy="22" r="18"/><circle class="pg" cx="22" cy="22" r="18" pathLength="100" data-to="${pct}" style="stroke-dasharray:${from} 100"/></svg><span class="lb num">${c.done}<small>/${c.total}</small></span></div></div>
+    <div class="todo">${p.items.map(row).join('')}</div>
+    <div class="plan-msg">${planMsg(k, c)}</div>
+  </div>`;
+}
+function afterPlanRender() {
+  const pg = el.stats.querySelector('.ph-ring .pg');
+  if (pg) { const to = +pg.dataset.to; planPrevPct = to; requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.strokeDasharray = `${to} 100`; })); }
+  else planPrevPct = null;
+  updateTodoChip();
+}
+function updateTodoChip() {
+  const chip = $('#todoChip'); if (!chip) return;
+  const k = todayKey(), c = planEnabled() ? planCount(k) : null;
+  chip.hidden = !c;
+  if (!c) return;
+  $('#todoChipTx').textContent = `${c.done}/${c.total}`;
+  chip.classList.toggle('all', c.done === c.total);
+  chip.title = c.done === c.total ? '오늘 할 일 완주!' : `오늘 할 일 ${c.total - c.done}개 남음`;
+}
+function sparkBurst(node) {
+  if (!node || !motionOn()) return;
+  const r = node.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement('span'), a = (Math.PI * 2 * i) / 8 + Math.random() * .5, dist = 22 + Math.random() * 16;
+    s.className = 'sparkp' + (i % 2 ? ' b' : ''); s.textContent = '✦';
+    s.style.left = cx + 'px'; s.style.top = cy + 'px';
+    s.style.setProperty('--dx', (Math.cos(a) * dist).toFixed(1) + 'px'); s.style.setProperty('--dy', (Math.sin(a) * dist).toFixed(1) + 'px');
+    s.style.fontSize = (9 + Math.random() * 6).toFixed(1) + 'px';
+    document.body.append(s); setTimeout(() => s.remove(), 800);
+  }
+}
+function togglePlanItem(id) {
+  const k = todayKey(), p = planFor(k); if (!p || !p.items.some(it => it.id === id)) return;
+  const was = isDone(k, id), before = planCount(k, p);
+  setDone(k, id, !was);
+  renderStats();
+  if (was) return;
+  const b = el.stats.querySelector(`[data-td="${CSS.escape(id)}"]`);
+  if (b) { b.classList.add('bump'); sparkBurst(b.querySelector('.cb')); }
+  const c = planCount(k, p);
+  if (c.done === c.total) {
+    Sound.blip(0, true);
+    setTimeout(() => { const s = todoStreak(); toast(`🎉 <b>오늘 할 일 완주!</b>${s > 1 ? ` 완주 ${s}일 연속 🔥` : ' 고생했어요'}`, { ms: 5000 }); Sky.shower(); }, 350);
+  } else {
+    Sound.blip(c.done - 1);
+    if (c.core && before.coreDone < before.core && c.coreDone === c.core) toast('✓ <b>최저선 지켰어요</b> · 이제부턴 보너스예요 ✦', { ms: 3600 });
+  }
+}
+const Plan = (() => {
+  let busy = false, last = 0;
+  async function load(force) {
+    if (!IS_WEB || busy || !planWanted()) return;
+    if (!force && now() - last < 20 * 60e3) return;
+    busy = true; last = now();
+    try {
+      const r = await fetch(PLAN_URL, { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.app === 'orbit-plan' && Array.isArray(j.phases)) {
+          const changed = JSON.stringify(j) !== JSON.stringify(plan);
+          plan = j; LS.set('plan.cache', j);
+          if (changed) { renderStats(); if (drawer.classList.contains('open') && !dBody.contains(document.activeElement)) renderDrawer(); }
+        }
+      }
+    } catch (e) { /* 오프라인이면 마지막으로 받은 계획을 그대로 씀 */ }
+    finally { busy = false; }
+  }
+  return { load };
+})();
 function renderStats() {
   const k = todayKey(), st = dayStat(k), live = liveFocusSec(), goal = settings.goalMin * 60;
   const todaySec = st.sec + live, pct = goal ? Math.min(100, Math.round(todaySec / goal * 100)) : 0;
@@ -1481,6 +1704,7 @@ function renderStats() {
       ${!syncCfg.token ? `<div>· PC · 아이패드 기록 합치기: <button class="linkbtn" data-onb="sync">동기화 설정</button></div>` : ''}
       <button class="onb-x" data-onb="close" aria-label="닫기">${'×'}</button></div>`;
   }
+  h += planHTML();
   h += `<div class="block"><span class="sec road"><span class="rt">ROAD TO</span>${esc(settings.ddayName || 'D-DAY')}${di ? `<span class="dd num">${di.txt}</span>` : ''}</span>${heatmapHTML()}</div>`;
   h += `<div class="block"><span class="sec">오늘<span class="en">TODAY</span></span>
     <div class="tiles">
@@ -1528,6 +1752,7 @@ function renderStats() {
     }).join('')}</div>${ts.length > 6 ? `<button class="more" data-more>${logOpen ? '접기' : `${ts.length - 6}개 더 보기`}</button>` : ''}`
       : `<div class="empty">오늘 첫 세션을 시작해 보세요</div>`}</div>`;
   el.stats.innerHTML = h;
+  afterPlanRender();
 }
 function heatmapHTML() {
   const k = todayKey(), goal = settings.goalMin * 60 || 1;
@@ -1545,7 +1770,8 @@ function heatmapHTML() {
   const histWeeks = Math.round((keyToDate(thisMon) - keyToDate(mondayOf(firstKey))) / (7 * 864e5));
   const pastWeeks = clamp(Math.max(histWeeks, 6 + Math.max(0, 6 - futureWeeks)), 0, maxCols - futureWeeks - 1);
   const start = addDays(thisMon, -7 * pastWeeks);
-  let cells = '', lastMonth = -1, total = 0, studied = 0;
+  let cells = '', lastMonth = -1, total = 0, studied = 0, tdDays = 0;
+  const tdOn = planEnabled();
   const cols = pastWeeks + 1 + futureWeeks;
   cells += `<span class="ml"></span>` + ['월', '', '수', '', '금', '', '일'].map(w => `<span class="wl">${w}</span>`).join('');
   for (let c = 0; c < cols; c++) {
@@ -1562,15 +1788,18 @@ function heatmapHTML() {
       total += sec; if (sec >= 60) studied++;
       const ratio = sec / goal;
       const lv = sec < 60 ? 0 : ratio < .25 ? 1 : ratio < .5 ? 2 : ratio < .75 ? 3 : ratio < 1 ? 4 : 5;
-      cells += `<span class="c${lv ? ' l' + lv : ''}${dk === k ? ' t' : ''}" data-tip="${dk.slice(5).replace('-', '/')} · ${sec >= 60 ? fmtMin(sec) : '기록 없음'}"></span>`;
+      const tdd = tdOn && dayDone(dk); if (tdd) tdDays++;
+      cells += `<span class="c${lv ? ' l' + lv : ''}${dk === k ? ' t' : ''}${tdd ? ' td' : ''}" data-tip="${dk.slice(5).replace('-', '/')} · ${sec >= 60 ? fmtMin(sec) : '기록 없음'}${tdd ? ' · 할 일 완주 ✓' : ''}"></span>`;
     }
   }
   const cg = 4, cs = clamp(Math.floor(avail / cols) - cg, 13, 24);
   return `<div class="heat-wrap"><div class="heat" style="--cs:${cs}px;--cg:${cs > 16 ? cg : 3.5}px">${cells}</div></div>
-    <div class="heat-legend"><span class="heat-sum">공부한 날 <b>${studied}</b>일<span class="dot">·</span><b>${fmtMin(total)}</b></span>
+    <div class="heat-legend"><span class="heat-sum">공부한 날 <b>${studied}</b>일<span class="dot">·</span><b>${fmtMin(total)}</b>${tdOn ? `<span class="dot">·</span><span class="tdl" title="할 일을 다 체크한 날"><i></i><span>완주 <b>${tdDays}</b>일</span></span>` : ''}</span>
     <span class="lg">적음 ${[0, 1, 2, 3, 4, 5].map(l => `<span class="c heat-c${l}" style="background:var(--heat${l})"></span>`).join('')} 목표</span></div>`;
 }
 el.stats.addEventListener('click', e => {
+  const tdb = e.target.closest('[data-td]');
+  if (tdb) { togglePlanItem(tdb.dataset.td); return; }
   const ob = e.target.closest('[data-onb]');
   if (ob) { const v = ob.dataset.onb; if (v === 'import') importData(); else if (v === 'sync') openDrawer('set-sync'); else { LS.set('ui.onbDone', 1); renderStats(); } return; }
   const r = e.target.closest('[data-range]');
@@ -1601,6 +1830,17 @@ function openDrawer(section) {
 function closeDrawer() { drawer.classList.remove('open'); scrim.classList.remove('open'); }
 scrim.onclick = closeDrawer; $('#closeDrawer').onclick = closeDrawer;
 const tg = (key, on) => `<button class="toggle${on ? ' on' : ''}" data-tg="${key}" role="switch" aria-checked="${on}"></button>`;
+const planToggleOn = () => settings.planOn === true || (settings.planOn == null && planEnabled());
+function planDrawerHTML() {
+  const p = plan ? planFor(todayKey()) : null;
+  const st = !plan ? (planWanted() ? '계획을 불러오는 중…' : '켜면 공부 계획을 불러와요')
+    : `계획 ${esc(plan.updated || '')} 기준 · ${p ? esc(p.name || '오늘 계획 있음') : '오늘은 정해진 계획이 없어요'}`;
+  return `<div class="set" id="set-plan"><span class="sec">오늘 할 일<span class="en">TODAY'S PLAN</span></span>
+    <div class="row"><span class="rl">오늘 할 일 체크리스트<small>${st}</small></span>${tg('planOn', planToggleOn())}</div>
+    <div class="row"><span class="rl">체크할 때 소리<small>체크할수록 한 음씩 올라가요 · 알림 소리가 무음이면 같이 꺼져요</small></span>${tg('planTick', settings.planTick !== false)}</div>
+    <div class="help">· 할 일과 문제 수는 공부 계획을 따라 날마다 자동으로 바뀌어요<br>· 체크한 것은 동기화를 켠 PC · 아이패드끼리 합쳐져요<br>· 할 일을 다 체크한 날은 달력 칸에 <b>점</b>이 찍혀요</div>
+  </div>`;
+}
 function renderDrawer() {
   const sm = (k, v, txt) => `<div class="sm-step"><button data-st="${k}" data-d="-1">−</button><span>${txt ?? v}</span><button data-st="${k}" data-d="1">+</button></div>`;
   const hasN = 'Notification' in window, notifBlocked = hasN && Notification.permission === 'denied' && !notifGrantedNow;
@@ -1655,6 +1895,7 @@ function renderDrawer() {
     <div class="row"><span class="rl">D-day 날짜</span><input class="field" type="date" data-f="ddayDate" value="${esc(settings.ddayDate)}"></div>
     <div class="row"><span class="rl">하루 시작 시각<small>Anki처럼, 이 시각 전 공부는 전날로 기록</small></span>${sm('dayStart', settings.dayStart, settings.dayStart ? '새벽 ' + settings.dayStart + '시' : '자정')}</div>
   </div>
+  ${planDrawerHTML()}
   <div class="set" id="set-subj"><span class="sec">과목<span class="en">SUBJECTS</span></span>
     <div class="subj-edit">${settings.subjects.map((s, i) => `<div class="se"><button class="cdot" data-color="${s.id}" style="background:${subjColor(s.id)}" title="색 바꾸기"></button><input class="field" data-sname="${s.id}" value="${esc(s.name)}" maxlength="10"><button class="ib" data-sup="${s.id}" title="위로" ${i === 0 ? 'disabled style="opacity:.3"' : ''}><svg viewBox="0 0 24 24">${ICONS.up}</svg></button><button class="ib del" data-sdel="${s.id}" title="삭제"><svg viewBox="0 0 24 24">${ICONS.x}</svg></button></div>`).join('')}</div>
     <div class="add-sub"><input class="field" id="newSubj" placeholder="새 과목 이름" maxlength="10"><button class="btn" data-act="addSubj" style="padding:6px 14px;font-size:12.5px">추가</button></div>
@@ -1694,6 +1935,7 @@ dBody.addEventListener('click', async e => {
         setTimeout(() => { const s2 = document.getElementById('set-push'); if (s2) s2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
       }
     }
+    else if (k === 'planOn') { settings.planOn = !planToggleOn(); if (settings.planOn) Plan.load(true); }
     else { settings[k] = !settings[k]; if (k === 'motion') document.body.classList.toggle('no-motion', !settings.motion); }
   }
   else if (d.st) {
@@ -1803,7 +2045,7 @@ if (navigator.permissions && navigator.permissions.query) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && 'Notification' in window && Notification.permission === 'granted') onNotifPermission('granted'); });
 function exportData() {
-  const data = { app: 'orbit', v: 1, at: new Date().toISOString(), settings, sessions };
+  const data = { app: 'orbit', v: 1, at: new Date().toISOString(), settings, sessions, todo };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
   a.download = `orbit-backup-${todayKey()}.json`; document.body.append(a); a.click(); a.remove();
@@ -1820,6 +2062,7 @@ function importData() {
         if (d.app !== 'orbit' || !Array.isArray(d.sessions)) throw 0;
         const ids = new Set(sessions.map(r => r.id)); let n = 0;
         for (const r of d.sessions) if (validRec(r) && !ids.has(r.id)) { delete tomb[r.id]; sessions.push(r); n++; }
+        if (d.todo) { todo = mergeTodo(todo, d.todo); saveTodo(); }
         if (d.settings) {
           const keep = {}; for (const k of LOCAL_KEYS) keep[k] = settings[k];
           settings = Object.assign(loadSettings(), d.settings, keep); settings.push = Object.assign(clone(DEFAULTS.push), d.settings.push || {}, settings.push.topic ? { topic: settings.push.topic, on: settings.push.on } : {});
@@ -2164,7 +2407,26 @@ async function gh(path, opt = {}) {
   return r.status === 204 ? null : r.json();
 }
 const slim = r => { const o = { id: r.id, s: r.s, e: r.e, p: r.p, a: r.a, sub: r.sub, d: r.d, k: r.k }; if (r.u) o.u = r.u; return o; };
-function localDoc() { return { app: 'orbit', v: 1, sessions: sessions.map(slim), deleted: { ...tomb }, settings: sharedSettings(), su: settings.su || 0 }; }
+function localDoc() { return { app: 'orbit', v: 1, sessions: sessions.map(slim), deleted: { ...tomb }, settings: sharedSettings(), su: settings.su || 0, todo }; }
+// 할 일 체크: 날짜·항목마다 더 나중에 바꾼 쪽(u)이 이김
+function mergeTodo(a, b) {
+  const out = {}, cut = addDays(todayKey(), -150);
+  for (const src of [b, a]) {
+    if (!src || typeof src !== 'object') continue;
+    for (const [k, items] of Object.entries(src)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k < cut || !items || typeof items !== 'object') continue;
+      const o = out[k] || (out[k] = {});
+      for (const [id, v] of Object.entries(items)) {
+        if (!v || !Number.isFinite(v.u)) continue;
+        if (!o[id] || v.u > o[id].u) o[id] = { c: v.c ? 1 : 0, u: v.u };
+      }
+    }
+  }
+  const sorted = {};
+  for (const k of Object.keys(out).sort()) { const s = {}; for (const id of Object.keys(out[k]).sort()) s[id] = out[k][id]; sorted[k] = s; }
+  return sorted;
+}
+const todoSig = t => t ? Object.keys(t).sort().map(k => k + ':' + Object.keys(t[k]).sort().map(id => id + t[k][id].c + '@' + t[k][id].u).join(',')).join(';') : '';
 function mergeDocs(a, b) {
   if (!b || b.app !== 'orbit') return a;
   const del = Object.assign({}, b.deleted || {});
@@ -2178,9 +2440,9 @@ function mergeDocs(a, b) {
   for (const r of m.values()) { const t = del[r.id]; if (t && t >= (r.u || 0)) continue; if (t) delete del[r.id]; out.push(r); }
   out.sort((x, y) => x.s - y.s);
   const useB = (b.su || 0) > (a.su || 0);
-  return { app: 'orbit', v: 1, sessions: out, deleted: del, settings: useB ? b.settings : a.settings, su: Math.max(a.su || 0, b.su || 0) };
+  return { app: 'orbit', v: 1, sessions: out, deleted: del, settings: useB ? b.settings : a.settings, su: Math.max(a.su || 0, b.su || 0), todo: mergeTodo(a.todo, b.todo) };
 }
-const docSig = d => JSON.stringify([d.sessions.map(r => [r.id, r.u || 0, r.sub]), Object.keys(d.deleted).sort(), d.su]);
+const docSig = d => JSON.stringify([d.sessions.map(r => [r.id, r.u || 0, r.sub]), Object.keys(d.deleted).sort(), d.su, todoSig(d.todo)]);
 function applyDoc(doc) {
   const before = docSig(localDoc());
   applyingRemote = true;
@@ -2188,6 +2450,7 @@ function applyDoc(doc) {
     sessions = doc.sessions.map(r => Object.assign({}, r));
     tomb = Object.assign({}, doc.deleted);
     saveSessions();
+    if (doc.todo && typeof doc.todo === 'object') { todo = doc.todo; saveTodo(); }
     let setChanged = false;
     if (doc.settings && (doc.su || 0) > (settings.su || 0)) {
       const keep = {}; for (const k of LOCAL_KEYS) keep[k] = settings[k];
@@ -2345,6 +2608,8 @@ addEventListener('storage', e => {
   if (e.key === 'orbit.state') { S = Object.assign({ ...DEFAULT_STATE }, JSON.parse(e.newValue || '{}')); renderAll(); }
   else if (e.key === 'orbit.sessions') { sessions = JSON.parse(e.newValue || '[]'); invalidate(); Sky.refresh(); renderAll(); }
   else if (e.key === 'orbit.settings') { settings = loadSettings(); applyTheme(); renderAll(); if (drawer.classList.contains('open')) renderDrawer(); }
+  else if (e.key === 'orbit.todo') { try { const t = JSON.parse(e.newValue || '{}'); todo = t && typeof t === 'object' ? t : {}; } catch (x) { todo = {}; } renderStats(); }
+  else if (e.key === 'orbit.plan.cache') { try { const j = JSON.parse(e.newValue || 'null'); if (j && j.app === 'orbit-plan') { plan = j; renderStats(); } } catch (x) {} }
 });
 
 let rsT = 0;
@@ -2355,6 +2620,18 @@ addEventListener('beforeunload', () => { saveState(); });
    Init
    ========================================================== */
 document.body.classList.toggle('no-motion', !settings.motion);
+// 주소 끝에 #plan 을 붙여 열면 이 기기에서 오늘 할 일을 켜요 (동기화를 안 쓰는 기기용)
+if (/(^|[#&])plan(=on)?($|&)/.test(location.hash.slice(1)) || location.hash === '#plan') {
+  settings.planOn = true; saveSettings();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
+$('#todoChip').onclick = () => {
+  if (innerWidth < 940 && !(innerWidth >= 700 && innerHeight >= 960) && !document.body.classList.contains('view-stats')) toggleView();
+  const b = document.getElementById('planBlock'); if (!b) return;
+  b.scrollIntoView({ behavior: motionOn() ? 'smooth' : 'auto', block: 'start' });
+  b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) Plan.load(); });
 applyTheme();
 themeReady = true;
 for (const f of [() => Sky.resize(), renderAll, renderStats, updateAudioHint, tick]) { try { f(); } catch (e) { console.warn('init', e); } }
@@ -2362,7 +2639,8 @@ if (IS_WEB && 'serviceWorker' in navigator && (location.protocol === 'https:' ||
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 if (syncCfg.token) syncApi.schedule(800);
-if (DEBUG) window.__sync = { mergeDocs, localDoc, get cfg() { return syncCfg; }, run: () => syncApi.run() };
+Plan.load(true);
+if (DEBUG) window.__sync ={ mergeDocs, localDoc, get cfg() { return syncCfg; }, run: () => syncApi.run() };
 
 if (DEBUG) {
   window.__orbit = {
