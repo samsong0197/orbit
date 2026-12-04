@@ -494,8 +494,7 @@ button,.chip,.ctrl{touch-action:manipulation}
 /* ---------- 오늘 할 일 (TODAY'S PLAN) ---------- */
 .plan .ph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px}
 .plan .ph-d{font-size:15.5px;font-weight:780;color:var(--text-strong);letter-spacing:-.01em;line-height:1.3}
-.plan .ph-n{font-size:12px;color:var(--muted);font-weight:650;margin-top:2px;line-height:1.4}
-.plan .ph-n .nt{display:block;font-weight:550;color:var(--faint);font-size:11.5px;margin-top:1px}
+.plan .ph-n{font-size:13px;color:var(--muted);font-weight:650;margin-left:10px;letter-spacing:0}
 .ph-ring{position:relative;width:50px;height:50px;flex:none}
 .ph-ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .ph-ring .tr{fill:none;stroke:var(--track);stroke-width:4.5}
@@ -522,13 +521,12 @@ button,.chip,.ctrl{touch-action:manipulation}
 .td .ic{font-size:16px;line-height:1;text-align:center;transition:opacity .2s}
 .td .tt{min-width:0;display:flex;flex-direction:column;gap:2px}
 .td .t1{font-size:13.5px;font-weight:720;color:var(--text);display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35}
-.td .t2{font-size:11.5px;color:var(--muted);font-weight:550;line-height:1.4}
 .td .tm{font-style:normal;font-size:10.5px;font-weight:800;color:var(--hl-fg);background:var(--hl-bg);border:1px solid var(--hl-line);padding:0 6px;border-radius:7px;line-height:17px}
 .td .core{font-style:normal;font-size:10px;font-weight:800;color:var(--pill-fg);background:var(--pill-bg);padding:1px 7px;border-radius:999px;letter-spacing:.02em;line-height:15px}
 .td .qty{font-size:12.5px;font-weight:800;color:var(--hl-fg);background:var(--hl-bg);border:1px solid var(--hl-line);padding:3px 10px;border-radius:999px;white-space:nowrap;transition:all .2s}
 .td.on{background:transparent;border-color:color-mix(in srgb,var(--line) 60%,transparent)}
 .td.on .t1{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,var(--muted) 75%,transparent)}
-.td.on .t2,.td.on .ic{opacity:.45}
+.td.on .ic{opacity:.45}
 .td.on .core,.td.on .tm{opacity:.6}
 .td.on .qty{color:var(--muted);background:transparent;border-color:var(--line)}
 .plan-msg{margin-top:12px;text-align:center;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.55}
@@ -1613,13 +1611,13 @@ function planHTML() {
     return `<button class="td${on ? ' on' : ''}" data-td="${esc(it.id)}" role="checkbox" aria-checked="${on}">
       <span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.3 4.3L19 7"/></svg></span>
       <span class="ic" aria-hidden="true">${esc(it.icon || '•')}</span>
-      <span class="tt"><span class="t1">${it.time ? `<em class="tm num">${esc(it.time)}</em>` : ''}<span>${esc(it.t)}</span>${it.core ? '<em class="core">최저선</em>' : ''}</span>${it.d ? `<span class="t2">${esc(it.d)}</span>` : ''}</span>
+      <span class="tt"><span class="t1">${it.time ? `<em class="tm num">${esc(it.time)}</em>` : ''}<span>${esc(it.t)}</span>${it.core ? '<em class="core">최저선</em>' : ''}</span></span>
       ${qty ? `<span class="qty num">${qty}</span>` : '<span></span>'}
     </button>`;
   };
   return `<div class="block plan${c.done === c.total ? ' all' : ''}" id="planBlock">
     <span class="sec">오늘 할 일<span class="en">TODAY'S PLAN</span></span>
-    <div class="ph"><div class="ph-l"><div class="ph-d">${d.getMonth() + 1}월 ${d.getDate()}일 ${wd}요일</div>${p.name || p.note ? `<div class="ph-n">${esc(p.name)}${p.note ? `<span class="nt">${esc(p.note)}</span>` : ''}</div>` : ''}</div>
+    <div class="ph"><div class="ph-l"><div class="ph-d">${d.getMonth() + 1}월 ${d.getDate()}일 ${wd}요일${p.name ? `<span class="ph-n">${esc(p.name)}</span>` : ''}</div></div>
       <div class="ph-ring" title="${c.done}/${c.total} 완료"><svg viewBox="0 0 44 44"><circle class="tr" cx="22" cy="22" r="18"/><circle class="pg" cx="22" cy="22" r="18" pathLength="100" data-to="${pct}" style="stroke-dasharray:${from} 100"/></svg><span class="lb num">${c.done}<small>/${c.total}</small></span></div></div>
     <div class="todo">${p.items.map(row).join('')}</div>
     <div class="plan-msg">${planMsg(k, c)}</div>
