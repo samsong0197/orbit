@@ -128,12 +128,10 @@ body.view-stats .stats-card{display:block}
   .stats-card{display:block;max-width:none;height:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
   body.view-stats .timer-card{display:flex}
   #statsBtn{display:none}
-  /* 양옆만 줄인다: 내용 폭은 창의 3/4 정도로 두고 좌우에 배경 하늘이 보이게. 높이·링·글자 크기는 그대로 */
-  .top,.today{max-width:min(1000px,76vw)}
-  .layout{max-width:min(1000px,76vw);grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:20px}
-}
-@media (min-width:940px) and (max-width:1199px){ /* 좁은 창: 타이머 칸이 너무 좁아지지 않게 여백을 덜 */
-  .top,.today,.layout{max-width:calc(100vw - 112px)}
+  /* 양옆만 줄인다 (높이·링·글자 크기는 그대로): 원래 1128px → 972px. 큰 창에서는 창의 3/4, 최대 1000px.
+     노트북(Chrome 110%, 창 1162px)에서 1050px은 덜 줄었다고 해서 972px로 (2026-12-04, 사용자) */
+  .top,.today{max-width:min(1000px,max(76vw,972px))}
+  .layout{max-width:min(1000px,max(76vw,972px));grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:20px}
 }
 .stats-card::-webkit-scrollbar{width:8px}
 .stats-card::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px}
