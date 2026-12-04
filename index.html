@@ -2151,15 +2151,17 @@ const Sky = (() => {
       }
       pts.push(p);
       const old = earned.find(e => e.id === rec.id);
-      earned.push({ id: rec.id, x: p.x, y: p.y, size: 1.8 + 2.2 * Math.sqrt(clamp(rec.a, 0, 5400) / 1500), col: subjColor(rec.sub), ph: (rec.id % 997) / 97, hidden: old ? old.hidden : false });
+      earned.push({ id: rec.id, x: p.x, y: p.y, size: .8 * (1.8 + 2.2 * Math.sqrt(clamp(rec.a, 0, 5400) / 1500)), col: subjColor(rec.sub), ph: (rec.id % 997) / 97, hidden: old ? old.hidden : false });
     }
   }
   function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
-  function spark(x, y, s, col, alpha, dark) {
+  function spark(x, y, s, col, alpha, dark, halo = true) {
     if (!Number.isFinite(x + y + s + alpha)) return;
-    const R = s * 7, rg = g.createRadialGradient(x, y, 0, x, y, R);
-    rg.addColorStop(0, hexA(col, (dark ? .55 : .45) * alpha)); rg.addColorStop(1, hexA(col, 0));
-    g.fillStyle = rg; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+    if (halo) {
+      const R = s * 7, rg = g.createRadialGradient(x, y, 0, x, y, R);
+      rg.addColorStop(0, hexA(col, (dark ? .55 : .45) * alpha)); rg.addColorStop(1, hexA(col, 0));
+      g.fillStyle = rg; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+    }
     const L = s * 3.4, w = s * .5;
     g.globalAlpha = alpha; g.fillStyle = dark ? '#fff' : col;
     g.beginPath(); g.moveTo(x, y - L);
@@ -2187,7 +2189,8 @@ const Sky = (() => {
     }
     for (const e of vis) {
       const tw = motion ? .82 + .18 * Math.sin(t * .0016 + e.ph) : 1;
-      spark(e.x * W, e.y * H, e.size * (.94 + .08 * tw), e.col, tw, dark);
+      // 모은 별은 헤일로 없이 (날아오는 순간에만 빛남): 보이되 눈에 확 띄지는 않게 (2026-12-04, 사용자)
+      spark(e.x * W, e.y * H, e.size * (.94 + .08 * tw), e.col, tw, dark, false);
     }
     // 날아가는 별
     for (let i = flights.length - 1; i >= 0; i--) {
