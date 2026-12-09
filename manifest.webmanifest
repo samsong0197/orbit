@@ -1,5 +1,5 @@
 {
- "name": "Orbit · 뽀모도로",
+ "name": "Orbit",
  "short_name": "Orbit",
  "id": "./",
  "start_url": "./",
@@ -8,7 +8,7 @@
  "background_color": "#0c1131",
  "theme_color": "#0c1131",
  "lang": "ko",
- "description": "집중 · 휴식 뽀모도로 타이머와 공부 기록",
+ "description": "집중 · 휴식 타이머와 공부 기록",
  "icons": [
   {
    "src": "icons/icon-192.png",
