@@ -546,6 +546,28 @@ button,.chip,.ctrl{touch-action:manipulation}
 .todo-chip.all{color:#fff;background:linear-gradient(135deg,var(--sky5),var(--lav5));border-color:transparent;box-shadow:0 6px 14px -8px rgba(112,72,232,.7)}
 .todo-chip.all svg{color:#fff}
 .plan.flash{animation:planFlash 1.2s ease-out}
+/* 오늘 할 일 편집 (Ctrl+클릭 · 휴대폰은 꾹 누르기) */
+@media (pointer:coarse){#planBlock{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#planBlock input{-webkit-user-select:text;user-select:text}}
+.ped{animation:pedDown .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:6px}
+@keyframes pedDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.ped.still{animation:none}
+.pe{display:grid;grid-template-columns:34px minmax(0,1fr) 46px auto 24px;align-items:center;gap:6px;padding:7px 8px;border-radius:15px;background:var(--card-2);border:1px solid var(--line)}
+.pe:focus-within{border-color:var(--lav4)}
+.pe input{min-width:0;width:100%;font:inherit;font-size:13.5px;font-weight:700;color:var(--text);background:var(--chip);border:1px solid transparent;border-radius:9px;padding:5px 7px;outline:none}
+.pe input:focus{border-color:var(--lav4)}
+.pe input[data-f="icon"]{text-align:center;padding:5px 0;font-size:15px}
+.pe input[data-f="n"]{text-align:center;padding:5px 2px}
+.pe-core{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.pe-core.on{color:var(--pill-fg);background:var(--pill-bg);border-color:transparent}
+.pe-x{width:24px;height:24px;border-radius:8px;color:var(--muted);font-size:12px}
+.pe-x:hover{background:var(--chip-hover);color:var(--text-strong)}
+.pe-add{padding:9px;border-radius:15px;border:1.5px dashed var(--line-2);color:var(--muted);font-size:12.5px;font-weight:750}
+.pe-add:hover{background:var(--chip-hover);color:var(--text-strong)}
+.pe-foot{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+.pe-foot button{font-size:12.5px;font-weight:750;padding:6px 14px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--text-strong)}
+.pe-foot button:hover{background:var(--chip-hover);border-color:var(--line-2)}
+.pe-foot [data-pe="reset"]{margin-right:auto;color:var(--muted)}
+.pe-foot [data-pe="save"]{color:#fff;background:linear-gradient(135deg,var(--sky5),var(--lav5));border-color:transparent}
 @keyframes planFlash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--lav4) 50%,transparent);border-radius:18px}100%{box-shadow:0 0 0 16px transparent;border-radius:18px}}
 .heat .c.td{position:relative}
 .heat .c.td::after{content:"";position:absolute;inset:0;margin:auto;width:36%;height:36%;border-radius:50%;background:var(--lav7)}
@@ -1576,7 +1598,8 @@ function planFor(k) {
   const ph = (plan.phases || []).find(p => p && p.from <= k && k <= p.to);
   if (!day && !ph) return null;
   const src = day && day.items ? day : ph || {};
-  const items = (Array.isArray(src.items) ? src.items : []).filter(it => it && it.id && it.t);
+  const own = todo[k] && todo[k]._plan && todo[k]._plan.e; // 직접 고친 항목이 있으면 그것을 씀
+  const items = (Array.isArray(own) ? own : Array.isArray(src.items) ? src.items : []).filter(it => it && it.id && it.t);
   return { k, name: (day && day.name) || (ph && ph.name) || '', note: (day && day.note) || (ph && ph.note) || '', items };
 }
 const isDone = (k, id) => !!(todo[k] && todo[k][id] && todo[k][id].c);
@@ -1606,6 +1629,48 @@ function planMsg(k, c) {
   return c.done * 2 >= c.total ? `<b>반 넘었어요!</b> ${left}개 남았어요 ✦` : `<b>${left}개</b> 남았어요 · 하나씩 쌓이고 있어요`;
 }
 let planPrevPct = null;
+let planDraft = null; // 편집 중인 오늘 항목 { k, items, shown }
+function planEditHTML() {
+  const row = (it, i) => `<div class="pe" data-i="${i}">
+      <input data-f="icon" value="${esc(it.icon || '')}" maxlength="4" aria-label="아이콘" placeholder="•">
+      <input data-f="t" value="${esc(it.t || '')}" aria-label="할 일" placeholder="할 일">
+      <input data-f="n" value="${esc(it.n == null ? '' : it.n)}" inputmode="numeric" aria-label="분량" placeholder="${esc(it.u || plan.unit || '문')}">
+      <button class="pe-core${it.core ? ' on' : ''}" data-pe="core" aria-pressed="${!!it.core}">최저선</button>
+      <button class="pe-x" data-pe="del" title="삭제" aria-label="삭제">✕</button>
+    </div>`;
+  return `<div class="ped${planDraft.shown ? ' still' : ''}">${planDraft.items.map(row).join('')}
+    <button class="pe-add" data-pe="add">＋ 항목 추가</button>
+    <div class="pe-foot"><button data-pe="reset">원래 계획</button><button data-pe="cancel">취소</button><button data-pe="save">저장</button></div>
+  </div>`;
+}
+function openPlanEdit() {
+  const k = todayKey(), p = planFor(k); if (!p) return;
+  planDraft = { k, items: p.items.map(it => ({ ...it })), shown: false };
+  renderStats();
+}
+function closePlanEdit(mode) { // 'save' | 'reset' | 'cancel'
+  const d = planDraft; if (!d) return;
+  planDraft = null;
+  if (mode !== 'cancel') {
+    const items = mode === 'save' ? d.items.map(it => ({ ...it, t: String(it.t || '').trim() })).filter(it => it.t) : [];
+    const had = !!(todo[d.k] && todo[d.k]._plan && todo[d.k]._plan.e);
+    const changed = JSON.stringify(items) !== JSON.stringify((planFor(d.k) || {}).items || []);
+    if (mode === 'save' && items.length && changed) (todo[d.k] || (todo[d.k] = {}))._plan = { c: 0, u: Date.now(), e: items };
+    else if (had && (mode === 'reset' || !items.length)) todo[d.k]._plan = { c: 0, u: Date.now() };
+    saveTodo();
+  }
+  renderStats();
+}
+function planEditClick(e) {
+  const b = e.target.closest('[data-pe]'); if (!b) return;
+  const act = b.dataset.pe, row = b.closest('[data-i]'), i = row ? +row.dataset.i : -1;
+  if (act === 'core') planDraft.items[i].core = !planDraft.items[i].core;
+  else if (act === 'del') planDraft.items.splice(i, 1);
+  else if (act === 'add') planDraft.items.push({ id: 'u' + Date.now().toString(36), icon: '✏️', t: '' });
+  else { closePlanEdit(act); return; }
+  renderStats();
+  if (act === 'add') { const inp = el.stats.querySelector(`.pe[data-i="${planDraft.items.length - 1}"] [data-f="t"]`); if (inp) inp.focus(); }
+}
 function planHTML() {
   if (!planEnabled()) return '';
   const k = todayKey(), p = planFor(k);
@@ -1624,15 +1689,17 @@ function planHTML() {
       ${qty ? `<span class="qty num">${qty}</span>` : '<span></span>'}
     </button>`;
   };
+  const ed = planDraft && planDraft.k === k;
   return `<div class="block plan${c.done === c.total ? ' all' : ''}" id="planBlock">
     <span class="sec">오늘 할 일<span class="en">TODAY'S PLAN</span></span>
     <div class="ph"><div class="ph-l"><div class="ph-d">${d.getMonth() + 1}월 ${d.getDate()}일 ${wd}요일${p.name ? `<span class="ph-n">${esc(p.name)}</span>` : ''}</div></div>
       <div class="ph-ring" title="${c.done}/${c.total} 완료"><svg viewBox="0 0 44 44"><circle class="tr" cx="22" cy="22" r="18"/><circle class="pg" cx="22" cy="22" r="18" pathLength="100" data-to="${pct}" style="stroke-dasharray:${from} 100"/></svg><span class="lb num">${c.done}<small>/${c.total}</small></span></div></div>
-    <div class="todo">${p.items.map(row).join('')}</div>
-    <div class="plan-msg">${planMsg(k, c)}</div>
+    ${ed ? planEditHTML() : `<div class="todo">${p.items.map(row).join('')}</div>
+    <div class="plan-msg">${planMsg(k, c)}</div>`}
   </div>`;
 }
 function afterPlanRender() {
+  if (planDraft) planDraft.shown = true;
   const pg = el.stats.querySelector('.ph-ring .pg');
   if (pg) { const to = +pg.dataset.to; planPrevPct = to; requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.strokeDasharray = `${to} 100`; })); }
   else planPrevPct = null;
@@ -1758,7 +1825,10 @@ function renderStats() {
         <button class="x" data-del="${r.id}" aria-label="기록 삭제" title="기록 삭제"><svg viewBox="0 0 24 24">${ICONS.x}</svg></button></div>`;
     }).join('')}</div>${ts.length > 6 ? `<button class="more" data-more>${logOpen ? '접기' : `${ts.length - 6}개 더 보기`}</button>` : ''}`
       : `<div class="empty">오늘 첫 세션을 시작해 보세요</div>`}</div>`;
+  const af = planDraft && document.activeElement, afr = af && af.closest && af.closest('.pe[data-i]'); // 편집 중 다시 그려도 커서 유지
+  const keep = afr && af.dataset.f ? { q: `.pe[data-i="${afr.dataset.i}"] [data-f="${af.dataset.f}"]`, p: af.selectionStart } : null;
   el.stats.innerHTML = h;
+  if (keep) { const n = el.stats.querySelector(keep.q); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(keep.p, keep.p); } catch (x) {} } }
   afterPlanRender();
 }
 function heatmapHTML() {
@@ -1804,7 +1874,35 @@ function heatmapHTML() {
     <div class="heat-legend"><span class="heat-sum">공부한 날 <b>${studied}</b>일<span class="dot">·</span><b>${fmtMin(total)}</b>${tdOn ? `<span class="dot">·</span><span class="tdl" title="할 일을 다 체크한 날"><i></i><span>완주 <b>${tdDays}</b>일</span></span>` : ''}</span>
     <span class="lg">적음 ${[0, 1, 2, 3, 4, 5].map(l => `<span class="c heat-c${l}" style="background:var(--heat${l})"></span>`).join('')} 목표</span></div>`;
 }
+el.stats.addEventListener('input', e => {
+  const f = e.target.dataset && e.target.dataset.f, row = e.target.closest('.pe[data-i]');
+  if (!f || !row || !planDraft) return;
+  const it = planDraft.items[+row.dataset.i], v = e.target.value;
+  if (f === 'n') { if (v.trim() === '') delete it.n; else it.n = /^\d+$/.test(v.trim()) ? +v.trim() : v.trim(); }
+  else it[f] = v;
+});
+el.stats.addEventListener('keydown', e => {
+  if (!planDraft || !e.target.closest('.ped')) return;
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !e.isComposing) { e.preventDefault(); closePlanEdit('save'); }
+  else if (e.key === 'Escape') closePlanEdit('cancel');
+});
+// 휴대폰: 오늘 할 일을 꾹 누르면 편집
+let planPress = null, planPressed = false;
+const planPressEnd = () => { if (planPress) { clearTimeout(planPress.t); planPress = null; } };
+el.stats.addEventListener('pointerdown', e => {
+  planPressEnd(); planPressed = false;
+  if (e.pointerType === 'mouse' || !e.isPrimary || planDraft || !e.target.closest('#planBlock')) return;
+  planPress = { x: e.clientX, y: e.clientY, t: setTimeout(() => {
+    planPress = null; planPressed = true; openPlanEdit(); if (navigator.vibrate) navigator.vibrate(15);
+  }, 550) };
+});
+el.stats.addEventListener('pointermove', e => { if (planPress && Math.hypot(e.clientX - planPress.x, e.clientY - planPress.y) > 10) planPressEnd(); });
+['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, planPressEnd));
+el.stats.addEventListener('contextmenu', e => { if ((planPress || planPressed) && e.target.closest('#planBlock')) e.preventDefault(); });
 el.stats.addEventListener('click', e => {
+  if (planPressed) { planPressed = false; e.preventDefault(); return; } // 꾹 누른 뒤 손 뗄 때의 클릭은 무시
+  if ((e.ctrlKey || e.metaKey) && e.target.closest('#planBlock')) { e.preventDefault(); if (planDraft) closePlanEdit('save'); else openPlanEdit(); return; }
+  if (planDraft && e.target.closest('.ped')) { planEditClick(e); return; }
   const tdb = e.target.closest('[data-td]');
   if (tdb) { togglePlanItem(tdb.dataset.td); return; }
   const ob = e.target.closest('[data-onb]');
@@ -2428,7 +2526,7 @@ function mergeTodo(a, b) {
       const o = out[k] || (out[k] = {});
       for (const [id, v] of Object.entries(items)) {
         if (!v || !Number.isFinite(v.u)) continue;
-        if (!o[id] || v.u > o[id].u) o[id] = { c: v.c ? 1 : 0, u: v.u };
+        if (!o[id] || v.u > o[id].u) o[id] = Array.isArray(v.e) ? { c: 0, u: v.u, e: v.e } : { c: v.c ? 1 : 0, u: v.u };
       }
     }
   }
