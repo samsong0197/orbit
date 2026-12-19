@@ -960,7 +960,11 @@ const Push = (() => {
     try {
       const body = { topic: p.topic, title: m.title, message: m.message, tags: m.tags || [], priority: m.priority || 3 };
       if (m.delay) body.delay = m.delay;
-      const r = await fetch(base() + '/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: !!keepalive });
+      const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: !!keepalive };
+      // iPhone 팝업은 ntfy.sh로 보내야 온다 → 이 PC의 로컬 중계(claude-memory tools/ntfy_relay)를 먼저, 안 되면 ntfy.envs.net
+      let r = null;
+      if (base() === 'https://ntfy.envs.net') { try { r = await fetch('http://127.0.0.1:8793/', opts); } catch (x) {} }
+      if (!r || !r.ok) r = await fetch(base() + '/', opts);
       if (r.ok) last = { at: now(), ok: true };
       else {
         let e = ''; try { e = (await r.json()).error || ''; } catch (x) {}
