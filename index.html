@@ -976,6 +976,7 @@ const Push = (() => {
   let last = LS.get('ui.pushLast', null);
   // ntfy.sh는 2026-12부터 웹 페이지에서 보내는 알림을 막는다(403 blocked) → 막지 않는 ntfy.envs.net으로
   const base = () => { const u = String(settings.push.server || '').trim().replace(/\/+$/, ''); return (!u || /^https?:\/\/ntfy\.sh$/i.test(u)) ? 'https://ntfy.envs.net' : u; };
+  const RELAY = 'https://script.google.com/macros/s/AKfycbyks9h7bwjYi2VjfvA2D0NPfJWqliqrhKyKPgeXi04mB-ResnqcZjTpA2sFlNfbfu8O/exec';
   async function send(m, force, keepalive) {
     const p = settings.push;
     if ((!p.on && !force) || !p.topic) return false;
@@ -983,9 +984,18 @@ const Push = (() => {
       const body = { topic: p.topic, title: m.title, message: m.message, tags: m.tags || [], priority: m.priority || 3 };
       if (m.delay) body.delay = m.delay;
       const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: !!keepalive };
-      // iPhone 팝업은 ntfy.sh로 보내야 온다 → 이 PC의 로컬 중계(claude-memory tools/ntfy_relay)를 먼저, 안 되면 ntfy.envs.net
+      // iPhone 팝업은 ntfy.sh로 보내야 온다 → 온라인 중계(Apps Script) → 이 PC의 로컬 중계 → ntfy.envs.net 순서
+      // (중계 소스: claude-memory tools/ntfy_relay)
       let r = null;
-      if (base() === 'https://ntfy.envs.net') { try { r = await fetch('http://127.0.0.1:8793/', opts); } catch (x) {} }
+      if (base() === 'https://ntfy.envs.net') {
+        // 화면이 닫히는 중이면 응답을 못 받아 예비가 안 돌 수 있어 ntfy.envs.net에도 같이 보냄
+        if (keepalive) fetch(base() + '/', opts).catch(() => {});
+        try {
+          const o = await fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: opts.body, keepalive: !!keepalive });
+          if (o.ok && (await o.json()).ok) r = { ok: true };
+        } catch (x) {}
+        if (!r) { try { r = await fetch('http://127.0.0.1:8793/', opts); } catch (x) {} }
+      }
       if (!r || !r.ok) r = await fetch(base() + '/', opts);
       if (r.ok) last = { at: now(), ok: true };
       else {
@@ -1983,7 +1993,7 @@ function renderDrawer() {
     <div class="topic"><span class="tl">내 토픽 이름</span><code id="topicName">${esc(settings.push.topic)}</code><button class="btn" data-act="copyTopic" style="padding:6px 12px;font-size:12px">복사</button></div>
     <ol class="steps">
       <li>폰·아이패드에 <b>ntfy</b> 앱 설치 <span class="muted">(App Store · Play 스토어, 무료)</span></li>
-      <li>앱에서 <b>＋</b> → 토픽 이름 칸에 위 이름 붙여넣기 → <b>Subscribe</b> <span class="muted">(<b>Use another server</b> 켜고 <code>https://ntfy.envs.net</code> 입력)</span></li>
+      <li>앱에서 <b>＋</b> → 토픽 이름 칸에 위 이름 붙여넣기 → <b>Subscribe</b> <span class="muted">(<b>Use another server</b>는 끔. 예비로 <code>https://ntfy.envs.net</code>에도 한 번 더 구독)</span></li>
       <li>아래 <b>[테스트 보내기]</b> → 폰에 알림이 오면 끝!</li>
     </ol>
     <div class="btns" style="margin:4px 0 6px"><button class="btn pri" data-act="testPush">테스트 보내기</button><button class="btn" data-act="openWeb">PC에서도 받기 ↗</button></div>
@@ -1991,7 +2001,7 @@ function renderDrawer() {
     <div class="row"><span class="rl">집중 끝 (휴식 시작)<small>1분 미만 휴식일 땐 보내지 않아요</small></span>${tg('push.focusEnd', settings.push.focusEnd)}</div>
     <div class="row"><span class="rl">휴식 끝 (다시 집중)<small>자리를 비웠을 때 가장 유용해요</small></span>${tg('push.breakEnd', settings.push.breakEnd)}</div>
     <div class="row"><span class="rl">시작할 때 조용히 알림<small>몇 시에 끝나는지 폰에 표시 (소리 없음)</small></span>${tg('push.start', settings.push.start)}</div>
-    <div class="help">${IS_MOBILE ? '· 이 기기에서 Orbit을 닫거나 다른 앱으로 넘어가면, 끝나는 시각에 맞춰 ntfy 알림을 <b>미리 예약</b>해요. 그 뒤 돌아와서 멈추면 예약된 알림이 한 번 더 올 수 있어요.<br>' : '· 컴퓨터의 Orbit이 시간이 되면 바로 보내요. 노트북을 덮어 <b>절전</b>되면 폰 알림도 멈춰요.<br>'}· 알림은 무료 공개 서버 ntfy.envs.net을 거쳐 가요. 토픽 이름을 아는 사람은 알림을 볼 수 있으니 공유하지 마세요.<br>· 카톡 '나에게 보내기'로 토픽 이름을 폰에 보내면 붙여넣기 편해요.</div>
+    <div class="help">${IS_MOBILE ? '· 이 기기에서 Orbit을 닫거나 다른 앱으로 넘어가면, 끝나는 시각에 맞춰 ntfy 알림을 <b>미리 예약</b>해요. 그 뒤 돌아와서 멈추면 예약된 알림이 한 번 더 올 수 있어요.<br>' : '· 컴퓨터의 Orbit이 시간이 되면 바로 보내요. 노트북을 덮어 <b>절전</b>되면 폰 알림도 멈춰요.<br>'}· 알림은 내 Google 중계를 거쳐 무료 공개 서버 ntfy.sh로 가요 (안 되면 ntfy.envs.net). 토픽 이름을 아는 사람은 알림을 볼 수 있으니 공유하지 마세요.<br>· 카톡 '나에게 보내기'로 토픽 이름을 폰에 보내면 붙여넣기 편해요.</div>
     <div class="row" style="border:0"><span class="rl"><small>토픽을 바꾸면 폰 앱에서도 새로 구독해야 해요</small></span><button class="btn" data-act="newTopic" style="padding:6px 12px;font-size:12px">새 토픽</button></div>` : ''}
   </div>
   <div class="set" id="set-goal"><span class="sec">목표<span class="en">GOAL</span></span>
