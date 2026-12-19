@@ -1609,7 +1609,12 @@ function planFor(k) {
   if (!day && !ph) return null;
   const src = day && day.items ? day : ph || {};
   const own = todo[k] && todo[k]._plan && todo[k]._plan.e; // 직접 고친 항목이 있으면 그것을 씀
-  const items = (Array.isArray(own) ? own : Array.isArray(src.items) ? src.items : []).filter(it => it && it.id && it.t);
+  const base = Array.isArray(src.items) ? src.items : [];
+  const items = (Array.isArray(own) ? own : base).filter(it => it && it.id && it.t).map(it => {
+    // 아침에 적힌 실제 개수(days[k].counts). 분량을 직접 고친 항목은 고친 값이 우선
+    const c = day && day.counts && day.counts[it.id], b = base.find(x => x && x.id === it.id);
+    return c && (!b || String(it.n ?? '') === String(b.n ?? '')) ? { ...it, n: c.n, u: c.u } : it;
+  });
   return { k, name: (day && day.name) || (ph && ph.name) || '', note: (day && day.note) || (ph && ph.note) || '', items };
 }
 const isDone = (k, id) => !!(todo[k] && todo[k][id] && todo[k][id].c);
