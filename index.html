@@ -706,7 +706,7 @@ const DEFAULTS = {
   pair: { ...DEFAULT_PAIR }, longOn: true, longEvery: 4, longSec: 900,
   autoBreak: true, autoFocus: true,
   sound: 'chime', vol: 0.8, repeat: 2, notify: false, notifySticky: true,
-  push: { on: false, topic: '', server: 'https://ntfy.sh', focusEnd: true, breakEnd: true, start: false },
+  push: { on: false, topic: '', server: 'https://ntfy.envs.net', focusEnd: true, breakEnd: true, start: false },
   goalMin: 180, ddayName: '국시', ddayDate: '2027-01-07', dayStart: 4,
   theme: 'dark', motion: true, keepAwake: true, su: 0,
   custom: { focus: 2400, brk: 300 },
@@ -952,7 +952,8 @@ function newTopic() {
 }
 const Push = (() => {
   let last = LS.get('ui.pushLast', null);
-  const base = () => String(settings.push.server || 'https://ntfy.sh').trim().replace(/\/+$/, '');
+  // ntfy.sh는 2026-12부터 웹 페이지에서 보내는 알림을 막는다(403 blocked) → 막지 않는 ntfy.envs.net으로
+  const base = () => { const u = String(settings.push.server || '').trim().replace(/\/+$/, ''); return (!u || /^https?:\/\/ntfy\.sh$/i.test(u)) ? 'https://ntfy.envs.net' : u; };
   async function send(m, force, keepalive) {
     const p = settings.push;
     if ((!p.on && !force) || !p.topic) return false;
@@ -970,7 +971,7 @@ const Push = (() => {
     renderPushStatus();
     return last.ok;
   }
-  return { send, get last() { return last; } };
+  return { send, base, get last() { return last; } };
 })();
 function renderPushStatus() {
   const el2 = document.getElementById('pushStatus'); if (!el2) return;
@@ -1880,7 +1881,7 @@ function renderDrawer() {
     <div class="topic"><span class="tl">내 토픽 이름</span><code id="topicName">${esc(settings.push.topic)}</code><button class="btn" data-act="copyTopic" style="padding:6px 12px;font-size:12px">복사</button></div>
     <ol class="steps">
       <li>폰·아이패드에 <b>ntfy</b> 앱 설치 <span class="muted">(App Store · Play 스토어, 무료)</span></li>
-      <li>앱에서 <b>＋</b> → 토픽 이름 칸에 위 이름 붙여넣기 → <b>Subscribe</b> <span class="muted">(서버는 기본값 ntfy.sh 그대로)</span></li>
+      <li>앱에서 <b>＋</b> → 토픽 이름 칸에 위 이름 붙여넣기 → <b>Subscribe</b> <span class="muted">(<b>Use another server</b> 켜고 <code>https://ntfy.envs.net</code> 입력)</span></li>
       <li>아래 <b>[테스트 보내기]</b> → 폰에 알림이 오면 끝!</li>
     </ol>
     <div class="btns" style="margin:4px 0 6px"><button class="btn pri" data-act="testPush">테스트 보내기</button><button class="btn" data-act="openWeb">PC에서도 받기 ↗</button></div>
@@ -1888,7 +1889,7 @@ function renderDrawer() {
     <div class="row"><span class="rl">집중 끝 (휴식 시작)<small>1분 미만 휴식일 땐 보내지 않아요</small></span>${tg('push.focusEnd', settings.push.focusEnd)}</div>
     <div class="row"><span class="rl">휴식 끝 (다시 집중)<small>자리를 비웠을 때 가장 유용해요</small></span>${tg('push.breakEnd', settings.push.breakEnd)}</div>
     <div class="row"><span class="rl">시작할 때 조용히 알림<small>몇 시에 끝나는지 폰에 표시 (소리 없음)</small></span>${tg('push.start', settings.push.start)}</div>
-    <div class="help">${IS_MOBILE ? '· 이 기기에서 Orbit을 닫거나 다른 앱으로 넘어가면, 끝나는 시각에 맞춰 ntfy 알림을 <b>미리 예약</b>해요. 그 뒤 돌아와서 멈추면 예약된 알림이 한 번 더 올 수 있어요.<br>' : '· 컴퓨터의 Orbit이 시간이 되면 바로 보내요. 노트북을 덮어 <b>절전</b>되면 폰 알림도 멈춰요.<br>'}· 알림은 무료 공개 서비스 ntfy.sh를 거쳐 가요. 토픽 이름을 아는 사람은 알림을 볼 수 있으니 공유하지 마세요.<br>· 카톡 '나에게 보내기'로 토픽 이름을 폰에 보내면 붙여넣기 편해요.</div>
+    <div class="help">${IS_MOBILE ? '· 이 기기에서 Orbit을 닫거나 다른 앱으로 넘어가면, 끝나는 시각에 맞춰 ntfy 알림을 <b>미리 예약</b>해요. 그 뒤 돌아와서 멈추면 예약된 알림이 한 번 더 올 수 있어요.<br>' : '· 컴퓨터의 Orbit이 시간이 되면 바로 보내요. 노트북을 덮어 <b>절전</b>되면 폰 알림도 멈춰요.<br>'}· 알림은 무료 공개 서버 ntfy.envs.net을 거쳐 가요. 토픽 이름을 아는 사람은 알림을 볼 수 있으니 공유하지 마세요.<br>· 카톡 '나에게 보내기'로 토픽 이름을 폰에 보내면 붙여넣기 편해요.</div>
     <div class="row" style="border:0"><span class="rl"><small>토픽을 바꾸면 폰 앱에서도 새로 구독해야 해요</small></span><button class="btn" data-act="newTopic" style="padding:6px 12px;font-size:12px">새 토픽</button></div>` : ''}
   </div>
   <div class="set" id="set-goal"><span class="sec">목표<span class="en">GOAL</span></span>
@@ -1976,7 +1977,7 @@ dBody.addEventListener('click', async e => {
     toast(ok ? '보냈어요 · 폰·아이패드에 알림이 왔는지 확인해 보세요' : (Push.last && Push.last.msg) || '보내지 못했어요', { ms: 4500 });
     return;
   }
-  else if (d.act === 'openWeb') { window.open('https://ntfy.sh/' + encodeURIComponent(settings.push.topic), '_blank'); toast('열린 ntfy 페이지에서 Subscribe → 알림 허용을 눌러 주세요', { ms: 6000 }); return; }
+  else if (d.act === 'openWeb') { window.open(Push.base() + '/' + encodeURIComponent(settings.push.topic), '_blank'); toast('열린 ntfy 페이지에서 Subscribe → 알림 허용을 눌러 주세요', { ms: 6000 }); return; }
   else if (d.act === 'newTopic') {
     const old = settings.push.topic; settings.push.topic = newTopic();
     toast('새 토픽을 만들었어요 · 폰 앱에서도 다시 구독해 주세요', { action: '되돌리기', ms: 6000, onAction: () => { settings.push.topic = old; saveSettings(); renderDrawer(); } });
