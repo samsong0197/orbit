@@ -707,16 +707,16 @@ const LS = {
 
 /* ---------- constants ---------- */
 const PRESETS = [
-  { key: '3',  sec: 180,  v: '3',  u: '분' },
   { key: '5',  sec: 300,  v: '5',  u: '분' },
+  { key: '10', sec: 600,  v: '10', u: '분' },
   { key: '15', sec: 900,  v: '15', u: '분' },
   { key: '30', sec: 1800, v: '30', u: '분' },
   { key: '60', sec: 3600, v: '1',  u: '시간' },
 ];
 const BREAKS = [10, 60, 180, 300, 600, 900];
-const DEFAULT_PAIR = { '3': 10, '5': 10, '15': 60, '30': 180, '60': 600 };
+const DEFAULT_PAIR = { '5': 10, '10': 60, '15': 60, '30': 180, '60': 600 };
 const LONG_KEY = '30';                       // 긴 휴식이 적용되는 기본 집중 단위
-const MAIN_KEYS = ['3', '5', '15', '30', '60'];
+const MAIN_KEYS = ['5', '10', '15', '30', '60'];
 const PALETTE = [
   ['#4dabf7', '#74c0fc'], ['#9775fa', '#b197fc'], ['#f783ac', '#faa2c1'], ['#da77f2', '#e599f7'],
   ['#fcc419', '#ffe066'], ['#20c997', '#63e6be'], ['#ff922b', '#ffc078'], ['#51cf66', '#8ce99a'],
@@ -2032,7 +2032,7 @@ function renderDrawer() {
     <div class="row"><span class="rl">모든 기록 지우기</span><button class="btn warn" data-act="wipe" style="padding:6px 12px;font-size:12px">지우기</button></div>
   </div>
   <div class="set"><span class="sec">단축키<span class="en">KEYS</span></span>
-    <div class="keys"><kbd>Space</kbd><span>시작 · 일시정지</span><kbd>1</kbd><span>~ <kbd>5</kbd> 프리셋 바로 시작 (3·5·15·30·60분)</span><kbd>S</kbd><span>건너뛰기</span><kbd>↑ ↓</kbd><span>남은 시간 ±1분</span><kbd>M</kbd><span>미니 타이머 (항상 위)</span><kbd>T</kbd><span>기록 보기</span><kbd>,</kbd><span>설정</span></div>
+    <div class="keys"><kbd>Space</kbd><span>시작 · 일시정지</span><kbd>1</kbd><span>~ <kbd>5</kbd> 프리셋 바로 시작 (5·10·15·30·60분)</span><kbd>S</kbd><span>건너뛰기</span><kbd>↑ ↓</kbd><span>남은 시간 ±1분</span><kbd>M</kbd><span>미니 타이머 (항상 위)</span><kbd>T</kbd><span>기록 보기</span><kbd>,</kbd><span>설정</span></div>
   </div>
   <div class="about">Orbit ✦<br>한 세션을 끝낼 때마다 오늘의 하늘에 별이 하나씩 떠요.</div>`;
   renderPushStatus();
